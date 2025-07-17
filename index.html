@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mugunghwa Audio Samples</title>
+    <title>Mugunghwa Voice Cloner</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            max-width: 600px;
+            max-width: 800px;
             margin: 0 auto;
             padding: 20px;
             background-color: #f5f5f5;
@@ -23,19 +23,35 @@
             text-align: center;
         }
         .audio-item {
-            margin: 20px 0;
+            margin: 15px 0;
             padding: 15px;
             background: #f9f9f9;
             border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .audio-item:hover {
+            background: #e9e9e9;
+            transform: translateY(-2px);
+        }
+        .audio-item.selected {
+            background: #d4edda;
+            border: 2px solid #28a745;
         }
         .audio-label {
             font-weight: bold;
-            margin-bottom: 10px;
             color: #555;
+            flex: 1;
+        }
+        .voice-info {
+            font-size: 12px;
+            color: #666;
         }
         audio {
-            width: 100%;
-            margin-top: 10px;
+            width: 200px;
         }
         .korean-text {
             font-size: 24px;
@@ -44,30 +60,223 @@
             margin: 20px 0;
             font-family: 'Malgun Gothic', sans-serif;
         }
+        .voice-cloner {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .voice-cloner h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .input-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover:not(:disabled) {
+            background: #0056b3;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 5px;
+            display: none;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            color: #666;
+            margin: 10px 0;
+        }
+        .voice-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Mugunghwa Audio Samples</h1>
+        <h1>Mugunghwa Voice Cloner</h1>
         <div class="korean-text">무궁화 꽃이 피었습니다</div>
         <p style="text-align: center; color: #666;">"Mugunghwa kkotchi pieot seumnida"</p>
         
-        <div class="audio-item">
-            <div class="audio-label">Female Voice (Slow, 4 seconds)</div>
-            <audio controls>
-                <source src="mugunghwa_slow_1.mp3" type="audio/mpeg">
-                Your browser does not support the audio element.
-            </audio>
+        <h3>Select a voice to clone:</h3>
+        <div class="voice-selector">
+            <div class="audio-item" data-voice="female-slow">
+                <div>
+                    <div class="audio-label">Female Voice - Slow</div>
+                    <div class="voice-info">Calm, deliberate pronunciation</div>
+                </div>
+                <audio controls>
+                    <source src="mugunghwa_slow_1.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            
+            <div class="audio-item" data-voice="male-slow">
+                <div>
+                    <div class="audio-label">Male Voice - Slow</div>
+                    <div class="voice-info">Deep, clear enunciation</div>
+                </div>
+                <audio controls>
+                    <source src="mugunghwa_slow_2.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            
+            <div class="audio-item" data-voice="female-medium">
+                <div>
+                    <div class="audio-label">Female Voice - Medium</div>
+                    <div class="voice-info">Natural conversational pace</div>
+                </div>
+                <audio controls>
+                    <source src="mugunghwa_medium_1.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            
+            <div class="audio-item" data-voice="male-medium">
+                <div>
+                    <div class="audio-label">Male Voice - Medium</div>
+                    <div class="voice-info">Warm, friendly tone</div>
+                </div>
+                <audio controls>
+                    <source src="mugunghwa_medium_2.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            
+            <div class="audio-item" data-voice="female-fast">
+                <div>
+                    <div class="audio-label">Female Voice - Fast</div>
+                    <div class="voice-info">Energetic, quick delivery</div>
+                </div>
+                <audio controls>
+                    <source src="mugunghwa_fast_1.mp3" type="audio/mpeg">
+                </audio>
+            </div>
+            
+            <div class="audio-item" data-voice="male-fast">
+                <div>
+                    <div class="audio-label">Male Voice - Fast</div>
+                    <div class="voice-info">Dynamic, rapid speech</div>
+                </div>
+                <audio controls>
+                    <source src="mugunghwa_fast_2.mp3" type="audio/mpeg">
+                </audio>
+            </div>
         </div>
         
-        <div class="audio-item">
-            <div class="audio-label">Male Voice (Slow, 3.5 seconds)</div>
-            <audio controls>
-                <source src="mugunghwa_slow_2.mp3" type="audio/mpeg">
-                Your browser does not support the audio element.
-            </audio>
+        <div class="voice-cloner">
+            <h2>Voice Cloning Interface</h2>
+            <p>Selected voice: <span id="selected-voice">None</span></p>
+            
+            <div class="input-group">
+                <label for="custom-text">Enter text to synthesize:</label>
+                <textarea id="custom-text" placeholder="Enter your text here...">무궁화 꽃이 피었습니다</textarea>
+            </div>
+            
+            <button id="generate-btn" disabled>Generate Voice</button>
+            <div class="loading" id="loading">Generating voice... Please wait.</div>
+            
+            <div class="result" id="result">
+                <h3>Generated Audio:</h3>
+                <audio id="result-audio" controls></audio>
+                <button onclick="downloadAudio()">Download MP3</button>
+            </div>
         </div>
     </div>
+
+    <script>
+        let selectedVoice = null;
+        let generatedAudioUrl = null;
+
+        // Voice selection
+        document.querySelectorAll('.audio-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.audio-item').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedVoice = this.dataset.voice;
+                document.getElementById('selected-voice').textContent = this.querySelector('.audio-label').textContent;
+                document.getElementById('generate-btn').disabled = false;
+            });
+        });
+
+        // Generate voice
+        document.getElementById('generate-btn').addEventListener('click', async function() {
+            const text = document.getElementById('custom-text').value.trim();
+            if (!text || !selectedVoice) return;
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('generate-btn').disabled = true;
+
+            try {
+                // Map voice selection to appropriate gender and style
+                const voiceMap = {
+                    'female-slow': 'ko-female',
+                    'male-slow': 'ko-male',
+                    'female-medium': 'ko-female',
+                    'male-medium': 'ko-male',
+                    'female-fast': 'ko-female',
+                    'male-fast': 'ko-male'
+                };
+
+                const result = await websim.textToSpeech({
+                    text: text,
+                    voice: voiceMap[selectedVoice] || 'ko-female'
+                });
+
+                generatedAudioUrl = result.url;
+                
+                const audioElement = document.getElementById('result-audio');
+                audioElement.src = result.url;
+                document.getElementById('result').style.display = 'block';
+                
+            } catch (error) {
+                alert('Error generating voice: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('generate-btn').disabled = false;
+            }
+        });
+
+        function downloadAudio() {
+            if (generatedAudioUrl) {
+                const a = document.createElement('a');
+                a.href = generatedAudioUrl;
+                a.download = 'generated-voice.mp3';
+                a.click();
+            }
+        }
+    </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
