@@ -217,6 +217,7 @@
 
     <script>
         let selectedVoice = null;
+        let selectedAudioFile = null;
         let generatedAudioUrl = null;
 
         // Voice selection
@@ -225,6 +226,7 @@
                 document.querySelectorAll('.audio-item').forEach(i => i.classList.remove('selected'));
                 this.classList.add('selected');
                 selectedVoice = this.dataset.voice;
+                selectedAudioFile = this.querySelector('audio source').src;
                 document.getElementById('selected-voice').textContent = this.querySelector('.audio-label').textContent;
                 document.getElementById('generate-btn').disabled = false;
             });
@@ -233,25 +235,26 @@
         // Generate voice
         document.getElementById('generate-btn').addEventListener('click', async function() {
             const text = document.getElementById('custom-text').value.trim();
-            if (!text || !selectedVoice) return;
+            if (!text || !selectedVoice || !selectedAudioFile) return;
 
             document.getElementById('loading').style.display = 'block';
             document.getElementById('generate-btn').disabled = true;
 
             try {
-                // Map voice selection to appropriate gender and style
-                const voiceMap = {
-                    'female-slow': 'ko-female',
-                    'male-slow': 'ko-male',
-                    'female-medium': 'ko-female',
-                    'male-medium': 'ko-male',
-                    'female-fast': 'ko-female',
-                    'male-fast': 'ko-male'
-                };
-
+                // Use the selected audio file as reference for voice cloning
+                const formData = new FormData();
+                formData.append('text', text);
+                
+                // Create a blob from the audio file
+                const audioResponse = await fetch(selectedAudioFile);
+                const audioBlob = await audioResponse.blob();
+                formData.append('audio', audioBlob, 'reference.wav');
+                
+                // Use websim's TTS with voice cloning capability
                 const result = await websim.textToSpeech({
                     text: text,
-                    voice: voiceMap[selectedVoice] || 'ko-female'
+                    voice: "voice-clone", // This signals to use the provided audio as reference
+                    audio: audioBlob
                 });
 
                 generatedAudioUrl = result.url;
@@ -261,6 +264,7 @@
                 document.getElementById('result').style.display = 'block';
                 
             } catch (error) {
+                console.error('Error:', error);
                 alert('Error generating voice: ' + error.message);
             } finally {
                 document.getElementById('loading').style.display = 'none';
@@ -280,4 +284,3 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
