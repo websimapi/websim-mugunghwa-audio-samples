@@ -124,13 +124,6 @@
             gap: 10px;
             margin-bottom: 20px;
         }
-        .instructions {
-            background: #e3f2fd;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 20px 0;
-            border-left: 4px solid #2196f3;
-        }
     </style>
 </head>
 <body>
@@ -139,15 +132,11 @@
         <div class="korean-text">무궁화 꽃이 피었습니다</div>
         <p style="text-align: center; color: #666;">"Mugunghwa kkotchi pieot seumnida"</p>
         
-        <div class="instructions">
-            <strong>Instructions:</strong> Select one of the reference voices below, then enter any Korean or English text to synthesize speech in a similar voice style. The AI will attempt to match the tone and speaking style of the selected voice.
-        </div>
-
-        <h3>Select a reference voice:</h3>
+        <h3>Select a voice to clone:</h3>
         <div class="voice-selector">
-            <div class="audio-item" data-voice="ko-female-1">
+            <div class="audio-item" data-voice="female-slow">
                 <div>
-                    <div class="audio-label">Female Voice - Slow/Gentle</div>
+                    <div class="audio-label">Female Voice - Slow</div>
                     <div class="voice-info">Calm, deliberate pronunciation</div>
                 </div>
                 <audio controls>
@@ -155,9 +144,9 @@
                 </audio>
             </div>
             
-            <div class="audio-item" data-voice="ko-male-1">
+            <div class="audio-item" data-voice="male-slow">
                 <div>
-                    <div class="audio-label">Male Voice - Slow/Deep</div>
+                    <div class="audio-label">Male Voice - Slow</div>
                     <div class="voice-info">Deep, clear enunciation</div>
                 </div>
                 <audio controls>
@@ -165,9 +154,9 @@
                 </audio>
             </div>
             
-            <div class="audio-item" data-voice="ko-female-2">
+            <div class="audio-item" data-voice="female-medium">
                 <div>
-                    <div class="audio-label">Female Voice - Natural</div>
+                    <div class="audio-label">Female Voice - Medium</div>
                     <div class="voice-info">Natural conversational pace</div>
                 </div>
                 <audio controls>
@@ -175,9 +164,9 @@
                 </audio>
             </div>
             
-            <div class="audio-item" data-voice="ko-male-2">
+            <div class="audio-item" data-voice="male-medium">
                 <div>
-                    <div class="audio-label">Male Voice - Natural</div>
+                    <div class="audio-label">Male Voice - Medium</div>
                     <div class="voice-info">Warm, friendly tone</div>
                 </div>
                 <audio controls>
@@ -185,9 +174,9 @@
                 </audio>
             </div>
             
-            <div class="audio-item" data-voice="ko-female-3">
+            <div class="audio-item" data-voice="female-fast">
                 <div>
-                    <div class="audio-label">Female Voice - Fast/Energetic</div>
+                    <div class="audio-label">Female Voice - Fast</div>
                     <div class="voice-info">Energetic, quick delivery</div>
                 </div>
                 <audio controls>
@@ -195,9 +184,9 @@
                 </audio>
             </div>
             
-            <div class="audio-item" data-voice="ko-male-3">
+            <div class="audio-item" data-voice="male-fast">
                 <div>
-                    <div class="audio-label">Male Voice - Fast/Dynamic</div>
+                    <div class="audio-label">Male Voice - Fast</div>
                     <div class="voice-info">Dynamic, rapid speech</div>
                 </div>
                 <audio controls>
@@ -207,11 +196,15 @@
         </div>
         
         <div class="voice-cloner">
-            <h2>Voice Synthesis</h2>
-            <p>Selected reference voice: <span id="selected-voice">None</span></p>
+            <h2>Voice Generation Interface</h2>
+            <p>Selected voice: <span id="selected-voice">None</span></p>
+            
+            <div class="info-box" style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                <small><strong>Note:</strong> This demo uses Korean TTS voices that approximate the style of your selected reference audio. True voice cloning from audio files is not supported by the current TTS API.</small>
+            </div>
             
             <div class="input-group">
-                <label for="custom-text">Enter text to synthesize (Korean or English):</label>
+                <label for="custom-text">Enter text to synthesize:</label>
                 <textarea id="custom-text" placeholder="Enter your text here...">무궁화 꽃이 피었습니다</textarea>
             </div>
             
@@ -228,7 +221,6 @@
 
     <script>
         let selectedVoice = null;
-        let selectedAudioFile = null;
         let generatedAudioUrl = null;
 
         // Voice selection
@@ -237,36 +229,35 @@
                 document.querySelectorAll('.audio-item').forEach(i => i.classList.remove('selected'));
                 this.classList.add('selected');
                 selectedVoice = this.dataset.voice;
-                selectedAudioFile = this.querySelector('audio source').src;
                 document.getElementById('selected-voice').textContent = this.querySelector('.audio-label').textContent;
                 document.getElementById('generate-btn').disabled = false;
             });
         });
 
-        // Generate voice using Korean voices
+        // Generate voice
         document.getElementById('generate-btn').addEventListener('click', async function() {
             const text = document.getElementById('custom-text').value.trim();
-            if (!text) return;
+            if (!text || !selectedVoice) return;
 
             document.getElementById('loading').style.display = 'block';
             document.getElementById('generate-btn').disabled = true;
 
             try {
-                // Map our voices to appropriate Korean voice options
-                let voiceCode = 'ko-female'; // default
-                
-                if (selectedVoice) {
-                    if (selectedVoice.includes('female')) {
-                        voiceCode = 'ko-female';
-                    } else {
-                        voiceCode = 'ko-male';
-                    }
-                }
+                // Map voice selection to appropriate Korean TTS voice
+                // Note: websim.textToSpeech doesn't support voice cloning from audio files
+                // We use predefined Korean voices that approximate the selected style
+                const voiceMap = {
+                    'female-slow': 'ko-female',
+                    'male-slow': 'ko-male', 
+                    'female-medium': 'ko-female',
+                    'male-medium': 'ko-male',
+                    'female-fast': 'ko-female',
+                    'male-fast': 'ko-male'
+                };
 
-                // Use websim's TTS with Korean language support
                 const result = await websim.textToSpeech({
                     text: text,
-                    voice: voiceCode
+                    voice: voiceMap[selectedVoice] || 'ko-female'
                 });
 
                 generatedAudioUrl = result.url;
@@ -276,7 +267,6 @@
                 document.getElementById('result').style.display = 'block';
                 
             } catch (error) {
-                console.error('Error:', error);
                 alert('Error generating voice: ' + error.message);
             } finally {
                 document.getElementById('loading').style.display = 'none';
@@ -292,22 +282,6 @@
                 a.click();
             }
         }
-
-        // Add some example texts
-        const examples = [
-            "안녕하세요, 반갑습니다",
-            "오늘 날씨가 정말 좋네요",
-            "Thank you for your help",
-            "Have a wonderful day!",
-            "Hello, how are you today?"
-        ];
-
-        // Randomly populate with example sometimes
-        document.getElementById('custom-text').addEventListener('focus', function() {
-            if (this.value === '무궁화 꽃이 피었습니다') {
-                this.value = examples[Math.floor(Math.random() * examples.length)];
-            }
-        });
     </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
